@@ -1,0 +1,12 @@
+# secrets and local data — never commit these
+.env
+data/db.json
+data/db.json.tmp
+data/backups/
+node_modules/
+*.log
+
+# keep the shape of the folder without the contents
+!data/.gitkeep
+
+data/offsite-state.json

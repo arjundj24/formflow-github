@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8f6">
+<title>Register — Formflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--ink:#1a2927;--muted:#70807b;--faint:#9ca9a4;--bg:#f7f8f6;--line:#e7ebe8;--green:#156d56;--green2:#0d5a48;--amber:#966313;--red:#b24945;--redbg:#fdf0ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);font-size:15px;-webkit-font-smoothing:antialiased;line-height:1.55}
+a{color:var(--green);text-decoration:none}
+.shell{max-width:620px;margin:0 auto;padding:26px 20px 80px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 0 26px}
+.brand{display:flex;align-items:center;gap:9px;font-family:Manrope,sans-serif;font-weight:800;font-size:18px;letter-spacing:-.8px;color:var(--ink)}
+.mark{width:27px;height:27px;border-radius:8px;background:#173b32;color:#c4efb5;display:grid;place-items:center;font-size:15px;font-weight:800}
+.club{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.hero{background:#eaf4ed;border:1px solid #d9e9dd;border-radius:14px;padding:26px 26px 24px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero .eyebrow{font-size:10px;letter-spacing:1.1px;font-weight:800;color:#527660;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.dot{width:6px;height:6px;border-radius:50%;background:#2d9b69;display:inline-block}
+h1{font-family:Manrope,sans-serif;font-size:27px;letter-spacing:-1px;line-height:1.2;margin:9px 0 8px}
+.tag{color:#4d6f5c;font-size:14px;margin:0 0 16px;max-width:44ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;color:#4a6a58;font-size:12.5px;font-weight:600}
+.meta span{display:flex;align-items:center;gap:6px}
+.seats{margin-top:15px;padding-top:14px;border-top:1px solid #d5e6d9;font-size:12px;color:#4d6f5c;font-weight:700;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 28px rgba(31,55,42,.035);padding:26px}
+.field{margin-bottom:19px}
+label{display:block;font-size:12px;font-weight:800;color:#3d5347;margin-bottom:7px;letter-spacing:.2px}
+label .req{color:var(--red)}
+input,select,textarea{width:100%;border:1px solid #dce5df;border-radius:9px;background:#fff;padding:11px 13px;font-size:14.5px;font-family:inherit;color:#243c2e;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:#74b78a;box-shadow:0 0 0 3px #e3f3e6}
+textarea{min-height:92px;resize:vertical}
+.hint{font-size:11.5px;color:var(--faint);margin-top:5px}
+.err{color:var(--red);font-size:11.5px;margin-top:6px;font-weight:600;display:none}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:#dfa9a4;background:#fffafa}
+.field.bad .err{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:9px;padding:13px 22px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;background:#eef2ef;color:#33473b;transition:transform .08s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--green);color:#fff;width:100%}
+.btn.primary:hover{background:var(--green2)}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+.btn.sm{padding:9px 15px;font-size:12px;width:auto}
+.notice{border-radius:10px;padding:13px 15px;font-size:12.5px;line-height:1.6;margin-bottom:18px}
+.notice.warn{background:#fff6e2;border:1px solid #f0e0b8;color:#7a5a17}
+.notice.bad{background:var(--redbg);border:1px solid #f0d7d2;color:#8f3c37}
+.notice.good{background:#eef6f0;border:1px solid #cfe6d4;color:#2c6444}
+.ticket{text-align:center}
+.ticket .head{background:#173b32;color:#fff;border-radius:13px 13px 0 0;padding:26px 22px}
+.ticket .head small{opacity:.72;font-size:11px;letter-spacing:1px;font-weight:800;text-transform:uppercase}
+.ticket .head b{display:block;font-family:Manrope,sans-serif;font-size:22px;margin-top:7px;letter-spacing:-.7px}
+.ticket .body{border:1px solid var(--line);border-top:0;border-radius:0 0 13px 13px;padding:24px 22px;background:#fff;display:flex;flex-direction:column;align-items:center}
+.qr{display:inline-flex;padding:12px;border:1px solid #e9eee9;border-radius:12px;background:#fff}
+.qr svg{width:168px;height:168px;display:block}
+.id{font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.5px;color:#3e604c;margin-top:13px;background:#f8faf7;border:1px solid var(--line);border-radius:7px;padding:9px;word-break:break-all}
+.status{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:6px 12px;font-size:11px;font-weight:800;background:#e9f5eb;color:#27784d;margin-bottom:16px}
+.status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.waitlisted{background:#fff5df;color:#9d6e1c}
+.foot{text-align:center;color:var(--faint);font-size:11.5px;margin-top:26px;line-height:1.7}
+.clash{background:#fff6e2;border:1px solid #f0e0b8;border-radius:10px;padding:14px 16px;margin-top:16px;font-size:12.5px;color:#7a5a17;line-height:1.6;text-align:left}
+.clash b{color:#634709}
+@media(max-width:520px){.shell{padding:18px 14px 70px}.card{padding:20px;border-radius:12px}.hero{padding:21px 19px}h1{font-size:23px}.qr svg{width:148px;height:148px}}
+
+.team-block{border-top:1px solid #e7ebe8;margin-top:18px;padding-top:16px}
+.team-head{font-size:11px;font-weight:800;letter-spacing:.08em;color:#70807b;margin-bottom:10px}
+.fee-line{background:#fff6df;border:1px solid #f0e0b8;color:#7a5a12;border-radius:10px;padding:11px 14px;font-size:13px;margin-bottom:16px}
+.hint.ok{color:#156d56;font-weight:700}
+.hint.bad{color:#b24945;font-weight:700}
+.upload input[type=file]{font-size:12.5px;padding:6px 0}
+
+  .choice-list{display:flex;flex-direction:column;gap:2px}
+  .choice-row{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid #e2eae4;border-radius:9px;
+    background:#fff;font-weight:600;font-size:13.5px;color:#3d5347;cursor:pointer;transition:.14s;margin:0}
+  .choice-row:hover{border-color:#b8cfbc;background:#f9fcf9}
+  .choice-row input{margin:0;width:17px;height:17px;accent-color:#1d6747;flex:0 0 auto}
+  .choice-row:has(input:checked){border-color:#1d6747;background:#f2f9f3}
+  .scale-row{display:flex;gap:7px;flex-wrap:wrap}
+  .scale-dot{flex:1;min-width:44px;position:relative;cursor:pointer;margin:0}
+  .scale-dot span{display:flex;align-items:center;justify-content:center;height:48px;border:1px solid #e2eae4;
+    border-radius:9px;background:#fff;font-weight:800;font-size:14px;color:#3d5347;transition:.14s}
+  .scale-dot:hover span{border-color:#b8cfbc;background:#f9fcf9}
+  .scale-dot input:checked + span{background:#1d6747;border-color:#1d6747;color:#fff}
+  .scale-dot input:focus-visible + span{outline:2px solid #1d6747;outline-offset:2px}
+  .scale-ends{display:flex;justify-content:space-between;font-size:10.5px;color:#8a9993;margin-top:6px;font-weight:600}
+</style>
+<link href="/premium.css" rel="stylesheet">
+<script src="/vendor/qrcode.js"></script>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <a href="/" class="brand"><span class="mark">f.</span>formflow</a>
+    <span class="club" id="clubName"></span>
+  </div>
+  <div id="wakeNote" role="status" aria-live="polite" style="display:none;margin:0 0 14px;padding:11px 14px;border:1px solid #f0e0b8;background:#fff6df;color:#7a5a12;border-radius:10px;font-size:13px;font-weight:600"></div>
+  <div id="app"><div class="card" style="text-align:center;color:var(--muted);padding:50px 20px">Loading the form…</div></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+'use strict';
+const $ = q => document.querySelector(q);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EVENT_SLUG = location.pathname.split('/').filter(Boolean)[1] || '';
+let EV = null, busy = false;
+
+function fmtWhen(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d)) return iso;
+  return d.toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+}
+
+/* Same two-transport rule as the console: a sandboxed (null-origin) frame
+   refuses fetch to localhost, so fall back to XHR before giving up. */
+async function apiOnce(path, opts){
+  opts = opts || {};
+  const method = opts.method || 'GET';
+  const headers = opts.body ? {'Content-Type':'application/json'} : {};
+  const body = opts.body ? JSON.stringify(opts.body) : undefined;
+  let status, text;
+  try {
+    const res = await fetch(path, { method, headers, body });
+    status = res.status; text = await res.text();
+  } catch (netErr) {
+    if (method.toUpperCase() !== 'GET') throw new Error('We could not confirm whether your registration was received. Please contact the organiser before submitting again.');
+    const out = await new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open(method, path, true);
+      x.onload = () => resolve({ status: x.status, text: x.responseText });
+      x.onerror = () => reject(new Error('Could not reach the server.'));
+      Object.keys(headers).forEach(k => { try { x.setRequestHeader(k, headers[k]); } catch(e){} });
+      x.send(body || null);
+    });
+    status = out.status; text = out.text;
+  }
+  let data = null; try { data = JSON.parse(text); } catch(e){}
+  if (status < 200 || status >= 300) {
+    const err = new Error((data && data.message) || 'Request failed (' + status + ')');
+    Object.assign(err, data || {}, { status });
+    throw err;
+  }
+  if (data === null) throw new Error('The server replied with something unreadable.');
+  return data;
+}
+
+/* Retry safe reads only: a failed write may already have succeeded. */
+function looksLikeColdStart(err){
+  if (!err) return false;
+  if (err.status === undefined) return true;                      // no HTTP answer at all
+  if (err.status === 502 || err.status === 503 || err.status === 504) return true;
+  return false;
+}
+async function api(path, opts){
+  opts = opts || {};
+  const waits = [0, 2000, 4000, 6000, 8000, 10000, 12000, 12000];
+  let last;
+  for (let i = 0; i < waits.length; i++) {
+    if (waits[i]) {
+      waking(i, Math.round((waits.slice(i).reduce((a, b) => a + b, 0)) / 1000));
+      await new Promise(r => setTimeout(r, waits[i]));
+    }
+    try {
+      const out = await apiOnce(path, opts);
+      if (i) stopWaking();
+      return out;
+    } catch (err) {
+      last = err;
+      if ((opts.method || 'GET').toUpperCase() !== 'GET') {
+        if (looksLikeColdStart(err)) throw new Error('We could not confirm whether your registration was received. Please contact the organiser before submitting again.');
+        throw err;
+      }
+      if (!looksLikeColdStart(err)) { if (i) stopWaking(); throw err; }
+    }
+  }
+  stopWaking();
+  throw last;
+}
+
+/* One unobtrusive line, only after the first failure — never for a fast site. */
+function waking(attempt, secondsLeft){
+  if (attempt < 2) return;
+  const el = document.getElementById('wakeNote');
+  if (!el) return;
+  el.style.display = 'block';
+  el.textContent = attempt < 4
+    ? 'Waking the server up — this can take up to a minute on first visit.'
+    : 'Still waking up… about ' + secondsLeft + 's to go. Please keep this page open.';
+}
+function stopWaking(){
+  const el = document.getElementById('wakeNote');
+  if (el) el.style.display = 'none';
+}
+
+function fieldHtml(f){
+  const req = f.required ? ' <span class="req">*</span>' : '';
+  const ph = f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : '';
+  const max = f.maxLength ? ` maxlength="${f.maxLength}"` : '';
+  const common = `id="q_${esc(f.key)}" name="${esc(f.key)}" data-key="${esc(f.key)}" data-type="${esc(f.type)}"${f.required?' data-required="1" aria-required="true"':''}`;
+  /* A conditional question carries the rule as data attributes; the form
+     shows/hides it as the controlling answer changes, and the server enforces
+     the same rule so a hidden required question never blocks a submit. */
+  const cond = f.showIf && f.showIf.key
+    ? ` data-showif="${esc(f.showIf.key)}" data-showval="${esc((f.showIf.equals||[]).join('|'))}"`
+    : '';
+  let input = '';
+  if (f.type === 'select') {
+    input = `<select ${common}><option value="">Choose…</option>${(f.options||[]).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
+  } else if (f.type === 'choice') {
+    /* Google-Forms style multiple choice: every option visible as a row,
+       tappable on a phone, nothing hidden behind a dropdown. */
+    input = `<div class="choice-list" data-choice-for="${esc(f.key)}" role="group" aria-label="${esc(f.label||'')}">
+      ${(f.options||[]).map((o,oi)=>`<label class="choice-row">
+        <input type="checkbox" value="${esc(o)}" data-choice="${esc(f.key)}" style="width:auto">
+        <span>${esc(o)}</span></label>`).join('')}
+      <input type="hidden" ${common}>
+    </div>` + ((f.maxChoices && f.maxChoices < (f.options||[]).length) ? `<div class="hint" style="font-size:11px">Pick at most ${f.maxChoices}.</div>` : '');
+  } else if (f.type === 'scale') {
+    /* Linear scale, 1..N as big tappable numbers. A slider hides the value on
+       a phone; numbered buttons never do. */
+    const lo = f.min == null ? 1 : Number(f.min);
+    const hi = f.max == null ? 5 : Number(f.max);
+    const steps = [];
+    for (let n = lo; n <= hi; n++) steps.push(n);
+    input = `<div class="scale-row" data-scale-for="${esc(f.key)}" role="radiogroup" aria-label="${esc(f.label||'')}">
+      ${steps.map(n=>`<label class="scale-dot"><input type="radio" name="sc_${esc(f.key||'q')}" value="${n}" data-scale="${esc(f.key)}" style="position:absolute;opacity:0"><span>${n}</span></label>`).join('')}
+      </div>
+      <div class="scale-ends"><span>${esc(f.minLabel||'Not at all')}</span><span>${esc(f.maxLabel||'Expert')}</span></div>
+      <input type="hidden" ${common}>`;
+  } else if (f.type === 'textarea') {
+    input = `<textarea ${common} rows="4"${ph}${max}></textarea>`;
+  } else if (f.type === 'checkbox') {
+    input = `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:13.5px;color:#3d5347;margin:0"><input type="checkbox" ${common} style="width:auto;margin-top:2px"> <span>Yes, that applies to me</span></label>`;
+  } else if (f.type === 'date') {
+    input = `<input type="date" ${common}${ph}>`;
+  } else if (f.type === 'time') {
+    input = `<input type="time" ${common}${ph}>`;
+  } else if (f.type === 'number') {
+    input = `<input type="text" inputmode="numeric" ${common}${ph}${max}>`;
+  } else if (f.type === 'email') {
+    input = `<input type="email" autocomplete="email" ${common}${ph}${max}>`;
+  } else if (f.type === 'phone') {
+    input = `<input type="tel" inputmode="tel" autocomplete="tel" ${common}${ph}${max}>`;
+  } else if (f.type === 'college') {
+    input = `<input type="text" autocomplete="organization" ${common}${ph}${max}>`;
+  } else if (f.type === 'file') {
+    /* Upload id, not a file input: some browsers in a sandboxed frame refuse
+       file pickers, and an id is also what the server can validate. */
+    input = `<div class="upload">
+        <input type="hidden" ${common}>
+        <input type="file" id="file_${esc(f.key)}" data-upload-for="${esc(f.key)}"
+               accept="image/png,image/jpeg,image/webp,application/pdf">
+        <div class="hint" data-upload-note="${esc(f.key)}">PNG, JPG or PDF · up to ${f.maxSize||2} MB</div>
+      </div>`;
+  } else {
+    input = `<input type="text" ${common}${ph}${max}>`;
+  }
+  const rangeHint = (f.type === 'number' && (f.min != null || f.max != null))
+    ? `<div class="hint">${f.min != null && f.max != null ? 'Between ' + f.min + ' and ' + f.max : f.min != null ? 'At least ' + f.min : 'Up to ' + f.max}</div>`
+    : '';
+  return `<div class="field" data-field="${esc(f.key)}"${cond}>
+    <label for="q_${esc(f.key)}">${esc(f.label)}${req}</label>
+    ${input}${rangeHint}
+    <div class="err" data-err="${esc(f.key)}"></div>
+  </div>`;
+}
+
+function renderForm(){
+  const e = EV.event;
+  $('#clubName').textContent = e.workspace || '';
+  const closed = e.state !== 'open';
+  const closedNote = {
+    closed: 'This form is not accepting responses right now.',
+    deadline: 'Registration closed' + (e.deadline ? ' on ' + new Date(e.deadline).toLocaleDateString('en-IN',{day:'numeric',month:'long'}) : '') + '.',
+    ended: 'This event has already taken place.',
+    full: 'Every seat is taken and the waitlist is closed.'
+  }[e.state] || '';
+
+  $('#app').innerHTML = `
+    <div class="hero">
+      <div class="eyebrow"><span class="dot"></span>${closed?'REGISTRATION CLOSED':'REGISTRATION OPEN'}</div>
+      <h1>${esc(e.title)}</h1>
+      ${e.tagline?`<p class="tag">${esc(e.tagline)}</p>`:''}
+      <div class="meta">
+        ${e.startsAt ? `<span>📅 ${esc(fmtWhen(e.startsAt))}${e.endsAt?' – '+new Date(e.endsAt).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):''}</span>` : ''}
+        ${e.venue?`<span>📍 ${esc(e.venue)}</span>`:''}
+      </div>
+      <div class="seats">
+        <span>${e.seatsLeft===null?'Open entry':(e.seatsLeft+' of '+e.capacity+' seats left')}</span>
+        ${e.deadline?`<span>Closes ${esc(new Date(e.deadline).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))}</span>`:''}
+      </div>
+    </div>
+    ${closed?`<div class="card"><div class="notice warn">${esc(closedNote)}</div><p class="hint">If you think this is a mistake, contact the organiser — they can reopen the form.</p></div>`
+    :`<div class="card">
+        ${Number(e.feeAmount) > 0 ? `<div class="fee-line"><b>Entry fee ₹${Number(e.feeAmount).toLocaleString('en-IN')}</b>${e.feeNote ? ' · ' + esc(e.feeNote) : ''} <span class="hint" style="display:block;margin-top:2px">Pay the organiser; your seat is held either way.</span></div>` : ''}
+        <form id="regForm" novalidate>
+          ${(e.fields||[]).map(fieldHtml).join('')}
+          ${e.teamMode && e.teamMode.enabled ? `<div class="team-block">
+            <div class="team-head">TEAM</div>
+            <div class="field"><label for="teamName">Team name <span class="req">*</span></label>
+              <input type="text" id="teamName" maxlength="80" placeholder="e.g. Null Pointers"></div>
+            <div class="field"><label>Teammates <span class="hint" style="font-weight:600">(${e.teamMode.minSize > 1 ? e.teamMode.minSize + '–' : 'up to '}${e.teamMode.maxSize} people including you)</span></label>
+              <div id="teamMembers"></div>
+              <button type="button" class="btn sm" id="addMember">+ Add a teammate</button>
+            </div>
+            <div class="err" data-err="teamName"></div>
+            <div class="err" data-err="teamSize"></div>
+          </div>` : ''}
+          <div id="formErr"></div>
+          <button class="btn primary" type="button" id="submitBtn">Reserve my place</button>
+          <p class="hint" style="text-align:center;margin-top:12px">You'll get a check-in code on the next screen. No account needed.</p>
+        </form>
+      </div>`}`;
+  $('#foot').innerHTML = `Run by ${esc(e.workspace||'the organiser')}${e.college && e.college !== e.workspace ? ' · '+esc(e.college) : ''}<br>Your registration details are available to the event organiser.<br><a href="/my-tickets" style="color:#156d56;font-weight:700">Lost your ticket? Find it again →</a>`;
+  /* No reliance on the native submit event.
+
+     An embedded frame with sandbox="allow-scripts" and no "allow-forms" has
+     its form submissions aborted by the browser before any handler runs — the
+     button looks dead and nothing reaches the network. So the button is a
+     plain button whose click we handle, and Enter inside a field is handled
+     with a keydown listener. Both work in every context. */
+  const form = $('#regForm');
+  if (form) {
+    /* Conditional questions: recompute on every change of the controlling
+       field, and hide the whole row (not just the input) so the form reads
+       naturally. A hidden question is excluded from submission by onSubmit. */
+    const applyConditions = () => {
+      document.querySelectorAll('[data-showif]').forEach(row => {
+        const ctl = document.querySelector(`[data-key="${row.dataset.showif}"]`);
+        const want = String(row.dataset.showval || '').split('|').filter(Boolean);
+        const val = ctl ? (ctl.type === 'checkbox' ? (ctl.checked ? 'Yes' : '') : ctl.value) : '';
+        const visible = want.some(w => w === val);
+        row.style.display = visible ? '' : 'none';
+        row.dataset.hidden = visible ? '' : '1';
+        if (!visible) {
+          const inp = row.querySelector('[data-key]');
+          if (inp) { if (inp.type === 'checkbox') inp.checked = false; else inp.value = ''; }
+        }
+      });
+    };
+    form.addEventListener('change', applyConditions);
+    form.addEventListener('input', applyConditions);
+    applyConditions();
+
+    /* Teammates: simple rows, capped by the event's max team size. */
+    let memberCount = 0;
+    const maxMembers = (EV.event.teamMode && EV.event.teamMode.maxSize ? EV.event.teamMode.maxSize : 6) - 1;
+    const addMemberRow = () => {
+      if (memberCount >= maxMembers) return;
+      memberCount++;
+      const wrap = document.createElement('div');
+      wrap.className = 'member-row';
+      wrap.style.cssText = 'display:flex;gap:8px;margin-bottom:8px';
+      wrap.innerHTML = `<input type="text" placeholder="Teammate name" data-member="name" style="flex:1">
+        <input type="email" placeholder="Teammate email" data-member="email" style="flex:1.2">
+        <button type="button" class="btn sm" data-remove-member aria-label="Remove">✕</button>`;
+      wrap.querySelector('[data-remove-member]').onclick = () => { wrap.remove(); memberCount--; };
+      $('#teamMembers').appendChild(wrap);
+    };
+    const addBtn = $('#addMember');
+    if (addBtn) { addBtn.onclick = addMemberRow; addMemberRow(); }
+
+    /* Upload: base64 in a JSON POST, so no multipart parsing and no file
+       input submit. The hidden field receives the upload id. */
+    form.querySelectorAll('[data-upload-for]').forEach(picker => {
+      picker.onchange = async () => {
+        const key = picker.dataset.uploadFor;
+        const note = document.querySelector(`[data-upload-note="${key}"]`);
+        const file = picker.files && picker.files[0];
+        if (!file) return;
+        if (file.size > 3 * 1024 * 1024) { note.textContent = 'That file is too big (max 3 MB).'; note.className = 'hint bad'; return; }
+        note.textContent = 'Uploading ' + file.name + '…'; note.className = 'hint';
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const b64 = String(reader.result).split(',')[1] || '';
+            const out = await api('/api/f/' + encodeURIComponent(EVENT_SLUG) + '/upload', {
+              method: 'POST', body: { name: file.name, type: file.type, data: b64 }
+            });
+            const hidden = document.querySelector(`[data-key="${key}"]`);
+            if (hidden) hidden.value = out.id;
+            note.textContent = 'Attached: ' + file.name + ' ✓'; note.className = 'hint ok';
+          } catch (err) {
+            note.textContent = err.message || 'Upload failed.'; note.className = 'hint bad';
+          }
+        };
+        reader.readAsDataURL(file);
+      };
+    });
+
+    form.addEventListener('submit', function (e) { e.preventDefault(); onSubmit(e); });
+    form.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
+        e.preventDefault();
+        onSubmit(e);
+      }
+    });
+    const btn = $('#submitBtn');
+    if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); onSubmit(e); });
+  }
+}
+
+function clearErrors(){
+  document.querySelectorAll('.field.bad').forEach(el => el.classList.remove('bad'));
+  const fe = $('#formErr'); if (fe) fe.innerHTML = '';
+}
+
+function showErrors(errors){
+  let first = null;
+  Object.keys(errors || {}).forEach(k => {
+    const field = document.querySelector(`[data-field="${k}"]`);
+    const slot = document.querySelector(`[data-err="${k}"]`);
+    if (slot) slot.textContent = errors[k];
+    if (field) { field.classList.add('bad'); if (!first) first = field; }
+  });
+  if (!first) {
+    $('#formErr').innerHTML = `<div class="notice bad">${esc(Object.values(errors||{})[0] || 'Please check your answers.')}</div>`;
+  } else {
+    first.scrollIntoView({behavior:'smooth', block:'center'});
+    const input = first.querySelector('input,select,textarea'); if (input) input.focus();
+  }
+}
+
+async function onSubmit(ev){
+  ev.preventDefault();
+  if (busy) return;
+  clearErrors();
+  const answers = {};
+  const hidden = {};
+  EV.event.fields.forEach(f => {
+    const el = document.querySelector(`[data-key="${f.key}"]`);
+    if (!el) return;
+    const row = el.closest('[data-field]');
+    if (row && row.dataset.hidden === '1') { hidden[f.key] = true; return; }
+    if (f.type === 'checkbox') {
+      answers[f.key] = el.checked ? 'Yes' : '';
+    } else if (f.type === 'choice') {
+      /* Every ticked option, in the order the organiser wrote them, so the
+         sheet column reads "Python, JS" rather than whatever order they tapped. */
+      const opts = Array.from(document.querySelectorAll(`[data-choice="${f.key}"]`));
+      answers[f.key] = opts.filter(o => o.checked).map(o => o.value).join(', ');
+    } else if (f.type === 'scale') {
+      const picked = document.querySelector(`[data-scale="${f.key}"]:checked`);
+      answers[f.key] = picked ? picked.value : '';
+      el.value = answers[f.key];   /* keep the hidden carrier in step for validation */
+    } else {
+      answers[f.key] = el.value;
+    }
+  });
+  // instant, honest feedback before the network round-trip
+  const local = {};
+  EV.event.fields.forEach(f => {
+    if (hidden[f.key]) return;
+    if (f.required && !String(answers[f.key]||'').trim()) local[f.key] = f.label + ' is required.';
+  });
+
+  /* Teams, when the event has them. Validated here for a fast answer; the
+     server repeats every check because the browser is not the authority. */
+  let team = null;
+  if (EV.event.teamMode && EV.event.teamMode.enabled) {
+    const name = ($('#teamName') && $('#teamName').value || '').trim();
+    const members = Array.from(document.querySelectorAll('#teamMembers .member-row')).map(row => ({
+      name: (row.querySelector('[data-member=name]').value || '').trim(),
+      email: (row.querySelector('[data-member=email]').value || '').trim()
+    })).filter(m => m.name || m.email);
+    if (!name) local.teamName = 'Give your team a name.';
+    const tm = EV.event.teamMode;
+    const size = 1 + members.length;
+    if (tm.minSize && size < tm.minSize) local.teamSize = 'Teams need at least ' + tm.minSize + ' people.';
+    if (tm.maxSize && size > tm.maxSize) local.teamSize = 'Teams can have at most ' + tm.maxSize + ' people.';
+    const bad = members.find(m => m.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email));
+    if (bad) local.teamSize = 'Check the teammate email: ' + bad.email;
+    team = { name, members };
+  }
+  if (Object.keys(local).length) { showErrors(local); return; }
+
+  busy = true;
+  const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const out = await api('/api/f/' + encodeURIComponent(EVENT_SLUG), { method:'POST', body: team ? { answers, team } : { answers } });
+    renderTicket(out);
+  } catch (err) {
+    busy = false; btn.disabled = false; btn.textContent = 'Reserve my place';
+    if (err.status === 422 && err.errors) showErrors(err.errors);
+    else if (err.status === 409 && err.code === 'already-registered') {
+      $('#formErr').innerHTML = `<div class="notice warn"><b>You're already on the list.</b><br>
+        ${esc(err.existing && err.existing.name ? err.existing.name : 'This email or phone')} is registered for this event${err.existing ? ' as ' + esc(err.existing.regId) : ''}.
+        If that was you, show the ticket you already have. If it was a mistake, ask the organiser to remove the earlier entry.</div>`;
+    }
+    else $('#formErr').innerHTML = `<div class="notice bad">${esc(err.message || 'That did not go through.')}</div>`;
+  }
+}
+
+function renderTicket(out){
+  const r = out.registration;
+  const e = EV.event;
+  const qrSvg = (typeof qrcode === 'function') ? qrcode(4, 'M') : null;
+  let qr = '';
+  if (qrSvg) {
+    qrSvg.addData(r.ticket);
+    qrSvg.make();
+    qr = qrSvg.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+  const clashNote = (out.clashes && out.clashes.length) ? out.clashes.map(c => `
+    <div class="clash">⚠ <b>Heads up — this clashes with ${esc(c.with.title)}.</b><br>
+      ${esc(fmtWhen(c.with.startsAt))} · ${esc(c.with.venue||'same venue area')} · overlaps by ${c.overlapMinutes} minutes.<br>
+      We did not block you: the organiser can see this and decide.
+    </div>`).join('') : '';
+
+  $('#app').innerHTML = `
+    <div class="card ticket">
+      <div class="head">
+        <small>You're in</small>
+        <b>${esc(r.name || 'Registered')}</b>
+      </div>
+      <div class="body">
+        <div class="status ${r.status}">${r.status === 'waitlisted' ? 'Waitlisted — you are next in line' : 'Confirmed seat'}</div>
+        ${qr?`<div class="qr">${qr}</div>`:''}
+        <div class="id">${esc(r.regId)}</div>
+        <p class="hint" style="margin-top:14px">Show this at the door. The code is signed, so it works even if the wifi does not.</p>
+        ${clashNote}
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center">
+      <button class="btn sm" id="copyTicket">Copy ticket ID</button>
+      <button class="btn sm" id="printTicket">Save / print ticket</button>
+      <a class="btn sm" href="/api/events/${encodeURIComponent(e.id)}/calendar.ics" download>Add to calendar</a>
+      <button class="btn sm" id="againBtn">Register someone else</button>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="team-head">ATTENDED? TELL THE ORGANISER</div>
+      <div id="fbStars" style="display:flex;gap:6px;margin:10px 0"></div>
+      <textarea id="fbComment" rows="3" placeholder="One line about the event (optional)" style="width:100%;padding:11px 13px;border:1px solid #e2e8e4;border-radius:9px;font:inherit;font-size:13.5px;resize:vertical"></textarea>
+      <div id="fbOut" class="hint"></div>
+      <button class="btn sm primary" id="fbSend" style="margin-top:10px">Send feedback</button>
+    </div>
+    <div style="text-align:center;margin-top:18px">
+      <button class="btn sm" id="cancelReg" style="color:#b24945">I can no longer attend</button>
+      <div class="hint" id="cancelOut" style="margin-top:6px">Cancelling frees your seat for the waitlist.</div>
+    </div>`;
+  /* Copy always works; printing can be refused inside an embedded view, so it
+     is attempted and reported honestly instead of silently doing nothing. */
+  const copyBtn = $('#copyTicket');
+  if (copyBtn) copyBtn.onclick = async () => {
+    const id = r.regId;
+    let done = false;
+    try { await navigator.clipboard.writeText(id); done = true; } catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = id; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        done = document.execCommand('copy'); ta.remove();
+      } catch (e2) { done = false; }
+    }
+    copyBtn.textContent = done ? 'Copied ✓' : 'Select the ID above to copy';
+    if (!done) {
+      const el = document.querySelector('.ticket .id');
+      if (el) { const rg = document.createRange(); rg.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); }
+    }
+    setTimeout(() => { copyBtn.textContent = 'Copy ticket ID'; }, 2600);
+  };
+  const printBtn = $('#printTicket');
+  if (printBtn) printBtn.onclick = () => {
+    try { window.print(); }
+    catch (e) { printBtn.textContent = 'Printing is blocked here — screenshot instead'; }
+  };
+  const again = $('#againBtn');
+  if (again) again.onclick = () => { busy = false; renderForm(); window.scrollTo({top:0,behavior:'smooth'}); };
+
+  /* ---- feedback: five stars, optional comment, gated by the ticket ---- */
+  let rating = 0;
+  const stars = $('#fbStars');
+  if (stars) {
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = '★'; b.dataset.star = String(i);
+      b.style.cssText = 'background:none;border:0;font-size:26px;cursor:pointer;line-height:1;padding:0 2px;color:' + (i <= rating ? '#966313' : '#d9e2dc');
+      b.onclick = () => {
+        rating = i;
+        stars.querySelectorAll('button').forEach(x => {
+          x.style.color = Number(x.dataset.star) <= rating ? '#966313' : '#d9e2dc';
+        });
+      };
+      stars.appendChild(b);
+    }
+  }
+  const fbBtn = $('#fbSend');
+  if (fbBtn) fbBtn.onclick = async () => {
+    const out = $('#fbOut');
+    if (!rating) { out.className = 'hint bad'; out.textContent = 'Pick a rating first.'; return; }
+    fbBtn.disabled = true;
+    try {
+      await api('/api/f/' + encodeURIComponent(EVENT_SLUG) + '/feedback', {
+        method: 'POST', body: { ticket: r.ticket, rating, comment: ($('#fbComment').value || '') }
+      });
+      out.className = 'hint ok'; out.textContent = 'Thank you — the organiser will see this.';
+      fbBtn.textContent = 'Sent ✓';
+    } catch (err) {
+      out.className = 'hint bad'; out.textContent = err.message || 'That did not send.';
+      fbBtn.disabled = false;
+    }
+  };
+
+  /* ---- self-cancel: the signed ticket is the proof of identity ---- */
+  const cancelBtn = $('#cancelReg');
+  if (cancelBtn) cancelBtn.onclick = async () => {
+    if (!confirm('Cancel your place at ' + e.title + '? Your seat goes to the next person on the waitlist.')) return;
+    const out = $('#cancelOut');
+    cancelBtn.disabled = true;
+    try {
+      const res = await api('/api/f/' + encodeURIComponent(EVENT_SLUG) + '/cancel', { method: 'POST', body: { ticket: r.ticket } });
+      out.className = 'hint'; out.textContent = res.message || 'Cancelled.';
+      document.querySelector('.ticket .status').textContent = 'Cancelled';
+      cancelBtn.style.display = 'none';
+    } catch (err) {
+      out.className = 'hint bad'; out.textContent = err.message || 'Could not cancel.';
+      cancelBtn.disabled = false;
+    }
+  };
+}
+
+(async function boot(){
+  try {
+    EV = await api('/api/f/' + encodeURIComponent(EVENT_SLUG));
+    document.title = EV.event.title + ' — Register';
+    renderForm();
+  } catch (err) {
+    const missing = err.status === 404;
+    $('#app').innerHTML = `<div class="card"><div class="notice bad"><b>${missing ? 'This link could not be found.' : 'We could not load this form right now.'}</b><br>${esc(err.message||'')}</div>
+      <p class="hint">${missing ? 'Check the link or ask the organiser to resend it.' : 'Please try again later or contact the organiser.'}</p></div>`;
+  }
+})();
+</script>
+<script src="/premium.js"></script>
+</body></html>

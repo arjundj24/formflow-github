@@ -1,0 +1,36 @@
+# Render blueprint. Push this repo to GitHub, then "New → Blueprint" and point
+# it here; Render reads the settings below.
+#
+# Deliberately does NOT include a disk: persistent disks are not available on
+# Render's free web services, and a blueprint that asks for one will fail to
+# deploy on the free plan. See DEPLOY.md — on the free plan, backups to a
+# second place are what keep your data, not a volume.
+services:
+  - type: web
+    name: formflow
+    runtime: node
+    plan: free
+    # No region pinned: the dashboard offers the free regions, pick the one
+    # closest to your club (Singapore or Frankfurt are nearest to India).
+    buildCommand: ""           # nothing to install: zero dependencies
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.1
+      # Set these in the dashboard after the first deploy; PUBLIC_URL must be
+      # the exact https address Render gives you (or your own domain).
+      - key: PUBLIC_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: FF_MAIL_FROM
+        sync: false
+      - key: FF_SMTP_URL
+        sync: false
+      # Turn this on only if you attach a paid disk and want the db on it:
+      # - key: FF_DATA_DIR
+      #   value: /var/data

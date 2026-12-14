@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find my ticket — FormFlow</title>
+<style>
+  :root{--ink:#1a2927;--muted:#70807b;--bg:#f7f8f6;--line:#e7ebe8;--green:#156d56;--pale:#e9f4ee;--red:#b24945;--sand:#fff6df;--amber:#966313}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,-apple-system,sans-serif;line-height:1.5}
+  .wrap{max-width:560px;margin:0 auto;padding:34px 20px 60px}
+  .mark{font-weight:800;color:var(--green);font-size:16px;margin-bottom:26px;display:flex;align-items:center;gap:8px}
+  .mark .dot{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}
+  .mark span.sub{color:var(--muted);font-weight:600;font-size:12.5px;letter-spacing:.02em}
+  h1{font-size:24px;margin:0 0 8px;letter-spacing:-.02em}
+  p.lead{color:var(--muted);font-size:14px;margin:0 0 22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 1px 3px rgba(20,40,30,.04)}
+  label{display:block;font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--muted);margin-bottom:6px;text-transform:uppercase}
+  input{width:100%;padding:11px 13px;border:1px solid #e2e8e4;border-radius:9px;font:inherit;font-size:14px;background:#fff}
+  input:focus{outline:2px solid #cfe6da;border-color:var(--green)}
+  .field{margin-bottom:14px}
+  .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 16px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+  .btn:disabled{opacity:.6;cursor:default}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .hint.bad{color:var(--red);font-weight:700}
+  .ticket{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+  .ticket .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .ticket b{font-size:15px;display:block}
+  .ticket .when{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .pill{font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--pale);color:var(--green);white-space:nowrap}
+  .pill.wl{background:var(--sand);color:var(--amber)}
+  .id{font-family:ui-monospace,SFMono-Regular,monospace;font-size:11.5px;color:var(--muted);margin-top:10px;word-break:break-all}
+  .empty{color:var(--muted);font-size:13.5px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mark"><span class="dot"></span>formflow. <span class="sub">find my ticket</span></div>
+  <h1>Lost your ticket?</h1>
+  <p class="lead">Enter the same email and phone number you used to register. We will show you everything you are registered for.</p>
+  <div class="card">
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@college.ac.in"></div>
+    <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div>
+    <button class="btn primary" id="find">Find my tickets</button>
+    <div class="hint" id="out"></div>
+  </div>
+  <div id="results"></div>
+</div>
+<script>
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function when(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  async function find() {
+    var out = $('#out'), res = $('#results');
+    var email = $('#email').value.trim(), phone = $('#phone').value.trim();
+    out.className = 'hint';
+    if (!email || !phone) { out.className = 'hint bad'; out.textContent = 'Both email and phone are needed — they must match what you registered with.'; return; }
+    var btn = $('#find'); btn.disabled = true; btn.textContent = 'Looking…';
+    try {
+      var r = await fetch('/api/find-registration', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, phone: phone })
+      });
+      var data = await r.json();
+      if (!r.ok) throw new Error(data.message || 'That did not work.');
+      if (!data.count) {
+        out.className = 'hint'; out.textContent = 'Nothing found for that email and phone.';
+        res.innerHTML = '<div class="empty">Check the exact email you typed on the form, and the phone number without spaces. If you registered with a different one, ask the organiser.</div>';
+        return;
+      }
+      out.className = 'hint'; out.textContent = data.count + ' registration(s) found.';
+      res.innerHTML = data.registrations.map(function (x) {
+        var e = x.event || {};
+        return '<div class="ticket">' +
+          '<div class="top"><div><b>' + esc(e.title || 'Event') + '</b>' +
+          '<div class="when">' + esc(when(e.startsAt)) + (e.venue ? ' · ' + esc(e.venue) : '') + '</div></div>' +
+          '<span class="pill ' + (x.status === 'waitlisted' ? 'wl' : '') + '">' + (x.status === 'waitlisted' ? 'Waitlisted' : 'Confirmed') + '</span></div>' +
+          '<div class="id">' + esc(x.regId) + '</div>' +
+          (e.publicSlug ? '<div class="hint"><a href="/f/' + esc(e.publicSlug) + '" style="color:#156d56;font-weight:700">Open the event page</a></div>' : '') +
+          '</div>';
+      }).join('');
+    } catch (err) {
+      out.className = 'hint bad'; out.textContent = err.message;
+    }
+    btn.disabled = false; btn.textContent = 'Find my tickets';
+  }
+  $('#find').onclick = find;
+  $('#phone').addEventListener('keydown', function (e) { if (e.key === 'Enter') find(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Fly.io. Free plan (Nov 2026): $5/month of usage on a card — enough for one
+# small always-on machine plus a 1 GB volume. Deploy with `fly deploy --ha=false`
+# so it makes ONE machine, not two.
+app = "formflow"
+primary_region = "bom"        # Mumbai, closest to Kerala
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  FF_DATA_DIR = "/data"
+
+[mounts]
+  # A volume keeps db.json across deploys and restarts. Create it once:
+  #   fly volumes create formflow_data --size 1 --region bom
+  source = "formflow_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0     # scale to zero when idle; the app boots in <1s
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "10s"
+  method = "GET"
+  path = "/healthz"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

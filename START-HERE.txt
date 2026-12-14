@@ -1,0 +1,7 @@
+FORMFLOW: CODE UPLOAD ONLY
+
+This archive contains no database or credentials. The app is still being reviewed.
+Do not use for real registrations until durable storage, email and recovery are
+implemented and tested. See docs/current-audit.md and DEPLOY.md.
+Google login requires your own Google Cloud OAuth credentials.
+Do not commit .env, data/db.json, backups or secrets.

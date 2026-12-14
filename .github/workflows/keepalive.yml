@@ -1,0 +1,61 @@
+# Keeps the free deployment awake.
+#
+# A free Render (or Fly) service is paused after ~15 quiet minutes and takes
+# about a minute to come back. Participants who open a form link during that
+# minute see nothing nice. A request every 10 minutes can reduce sleeping, but is not guaranteed — this app also uses the moment to *do work* rather than
+# just answering a health check, see /api/internal/tick below.
+#
+# Setup (2 minutes):
+#   1. Push this repository to GitHub.
+#   2. Settings → Secrets and variables → Actions → New repository secret
+#        FF_URL = https://your-app.onrender.com
+#        FF_TICK_TOKEN = (the same value as FF_TICK_TOKEN in your host's env)
+#   3. Actions tab → "keepalive" → Run workflow, to test it once by hand.
+#
+# GitHub's scheduled runs are best-effort and can be delayed several minutes
+# or missed; sleeping and delayed reminders are still possible.
+
+name: keepalive
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Wake the app and let it send due reminders
+        env:
+          FF_URL: ${{ secrets.FF_URL }}
+          FF_TICK_TOKEN: ${{ secrets.FF_TICK_TOKEN }}
+        run: |
+          if [ -z "$FF_URL" ]; then
+            echo "::error::Add FF_URL in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          if [ -z "$FF_TICK_TOKEN" ]; then
+            echo "::error::Add FF_TICK_TOKEN to Actions secrets"
+            exit 1
+          fi
+          url="${FF_URL%/}/api/internal/tick"
+          # Retry: the very first ping after a sleep can be slow, and a single
+          # 502 while the instance boots must not look like a failure.
+          for i in 1 2 3 4 5; do
+            code=$(curl -sS -o /tmp/tick.json -w '%{http_code}' \
+              --max-time 120 \
+              -H "X-Tick-Token: ${FF_TICK_TOKEN}" \
+              "$url" || echo 000)
+            echo "attempt $i → HTTP $code"
+            cat /tmp/tick.json 2>/dev/null; echo
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "::warning::The app did not answer its tick after 5 attempts."
+          exit 1

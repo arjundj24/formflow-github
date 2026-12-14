@@ -1,0 +1,1019 @@
+/* ============================================================================
+   FormFlow — premium layer
+   ----------------------------------------------------------------------------
+   Loaded AFTER the base stylesheet on purpose: it re-skins the existing classes
+   instead of replacing the markup, so nothing in app.js has to change to get the
+   new look. Everything here is token-driven (custom properties), which is what
+   makes dark mode a single switch rather than a second stylesheet.
+   ========================================================================== */
+
+/* ---------- 1. Tokens ------------------------------------------------ */
+:root{
+  /* warm neutral ground so a white card reads as a surface, not a hole */
+  --ground:#f4f3ef;
+  --ground-2:#efeee9;
+  --surface:#ffffff;
+  --surface-2:#faf9f6;
+  --surface-3:#f3f2ee;
+  --edge:#e5e3dc;
+  --edge-soft:#efece5;
+  --ink:#141b18;
+  --ink-2:#3d4a44;
+  --muted:#6d7a74;
+  --faint:#9aa39d;
+  --brand:#0e6a50;
+  --brand-2:#0a5340;
+  --brand-3:#12805f;
+  --brand-glow:rgba(18,128,95,.20);
+  --pale:#e8f3ed;
+  --gold:#a87b34;
+  --gold-bg:#fdf6e7;
+  --red:#b0403a;
+  --red-bg:#fdf0ee;
+  --ring:0 0 0 3px rgba(18,128,95,.16);
+
+  --r-xs:7px; --r-sm:9px; --r-md:12px; --r-lg:16px; --r-xl:22px;
+
+  /* layered shadows: a crisp contact shadow plus a wide ambient one reads as
+     real depth; a single blurry shadow reads as a 2015 bootstrap card */
+  --sh-1:0 1px 2px rgba(20,27,24,.05), 0 1px 1px rgba(20,27,24,.03);
+  --sh-2:0 1px 2px rgba(20,27,24,.05), 0 6px 18px -6px rgba(20,27,24,.10);
+  --sh-3:0 2px 4px rgba(20,27,24,.05), 0 16px 40px -12px rgba(20,27,24,.16);
+  --sh-brand:0 10px 30px -10px rgba(14,106,80,.45);
+
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease-io:cubic-bezier(.65,0,.35,1);
+  --sp:1.55s;
+}
+
+[data-theme="dark"]{
+  --ground:#0b0f0d;
+  --ground-2:#080b0a;
+  --surface:#141a17;
+  --surface-2:#111614;
+  --surface-3:#1a211d;
+  --edge:#26302b;
+  --edge-soft:#1e2622;
+  --ink:#eef3f0;
+  --ink-2:#c3cec8;
+  --muted:#8b9a93;
+  --faint:#6a7871;
+  --brand:#3ddba0;
+  --brand-2:#2ec48d;
+  --brand-3:#5ee9b4;
+  --brand-glow:rgba(61,219,160,.22);
+  --pale:#123026;
+  --gold:#e0b264;
+  --gold-bg:#2a2317;
+  --red:#ef8b83;
+  --red-bg:#2c1a19;
+  --ring:0 0 0 3px rgba(61,219,160,.22);
+  --sh-1:0 1px 2px rgba(0,0,0,.4);
+  --sh-2:0 1px 2px rgba(0,0,0,.4), 0 8px 22px -8px rgba(0,0,0,.6);
+  --sh-3:0 2px 6px rgba(0,0,0,.5), 0 24px 60px -16px rgba(0,0,0,.7);
+  --sh-brand:0 10px 34px -12px rgba(61,219,160,.35);
+  color-scheme:dark;
+}
+
+/* ---------- 2. Type -------------------------------------------------- */
+html{font-size:16px}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--ground);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  transition:background .5s var(--ease),color .5s var(--ease);
+  font-feature-settings:'cv11' 1,'ss01' 1;
+}
+h1,h2,h3,.page-title,.card-title,.land-hero h1,.auth-title,.brand,.stat-value,.section-title,.hero h2{
+  font-family:'Sora','Inter',sans-serif;
+  letter-spacing:-.028em;
+  font-weight:700;
+}
+.page-title{font-size:clamp(26px,2.4vw,34px);line-height:1.12;font-weight:800}
+.card-title{font-size:15.5px;font-weight:700;letter-spacing:-.02em}
+.muted,.lead{color:var(--muted)}
+
+/* tabular numbers everywhere a figure can change */
+.stat-value,.money,.amount,.tabular,.sheet td,.sheet th{
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:'tnum' 1;
+}
+
+/* ---------- 3. Chrome: sidebar + topbar ------------------------------ */
+.sidebar{
+  background:linear-gradient(178deg,#0f2a22 0%,#0c231c 45%,#0a1d18 100%);
+  border-right:1px solid rgba(255,255,255,.06);
+  box-shadow:inset -1px 0 0 rgba(255,255,255,.03);
+  transition:transform .45s var(--ease);
+}
+[data-theme="dark"] .sidebar{
+  background:linear-gradient(178deg,#0d1512 0%,#0a100e 100%);
+  border-right:1px solid var(--edge);
+}
+/* the faint aurora behind the nav gives the dark panel depth without colour */
+.sidebar::before{
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:
+    radial-gradient(420px 240px at 10% -5%,rgba(61,219,160,.16),transparent 60%),
+    radial-gradient(320px 200px at 110% 105%,rgba(61,219,160,.09),transparent 60%);
+}
+.sidebar>*{position:relative;z-index:1}
+
+.brand{font-size:19px;letter-spacing:-.045em;font-weight:800}
+.brand-mark{
+  background:linear-gradient(145deg,var(--brand-3),var(--brand-2));
+  box-shadow:0 4px 14px -4px var(--brand-glow),inset 0 1px 0 rgba(255,255,255,.25);
+}
+
+.side-link{
+  border-radius:var(--r-sm);
+  transition:background .22s var(--ease),color .22s var(--ease),transform .22s var(--ease);
+  position:relative;
+}
+.side-link:hover{background:rgba(255,255,255,.055);transform:translateX(2px)}
+.side-link.active{
+  background:linear-gradient(90deg,rgba(61,219,160,.20),rgba(61,219,160,.07));
+  color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(61,219,160,.22),0 6px 18px -12px rgba(61,219,160,.6);
+}
+.side-link.active::before{
+  content:'';position:absolute;left:-11px;top:50%;width:3px;height:18px;border-radius:0 3px 3px 0;
+  background:var(--brand-3);transform:translateY(-50%);
+  box-shadow:0 0 12px 1px var(--brand-glow);
+}
+
+.topbar{
+  background:color-mix(in srgb,var(--surface) 78%,transparent);
+  -webkit-backdrop-filter:saturate(180%) blur(18px);
+  backdrop-filter:saturate(180%) blur(18px);
+  border-bottom:1px solid var(--edge);
+  position:sticky;top:0;z-index:18;
+}
+
+/* the event rail */
+.event-rail{
+  background:color-mix(in srgb,var(--surface-2) 92%,transparent);
+  border-right:1px solid var(--edge);
+}
+.er-link{
+  border-radius:var(--r-sm);
+  transition:background .2s var(--ease),color .2s var(--ease),transform .2s var(--ease);
+}
+.er-link:hover{background:var(--surface-3);transform:translateX(2px)}
+.er-link.active{
+  background:var(--surface);
+  color:var(--brand);
+  box-shadow:var(--sh-1),inset 0 0 0 1px color-mix(in srgb,var(--brand) 22%,transparent);
+}
+.er-group{letter-spacing:.13em;font-weight:800;opacity:.72}
+
+/* ---------- 4. Surfaces ---------------------------------------------- */
+.card,
+.stat,
+.table-card,
+.public-card,
+.hero{
+  background:var(--surface);
+  border:1px solid var(--edge);
+  box-shadow:var(--sh-2);
+  transition:box-shadow .35s var(--ease),transform .35s var(--ease),
+             border-color .35s var(--ease),background .5s var(--ease);
+}
+.card-pad{border-radius:var(--r-lg)}
+.card{border-radius:var(--r-lg)}
+
+/* lift on hover — only where the card is a target, not a passive container */
+.stat:hover,.feature:hover,.event-card:hover,.choice-row:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--sh-3);
+  border-color:color-mix(in srgb,var(--brand) 24%,var(--edge));
+}
+
+.stat{position:relative;overflow:hidden;border-radius:var(--r-lg)}
+/* a hairline of brand colour along the top edge: subtle, and it survives dark
+   mode because it is a token not a hex */
+.stat::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--brand-glow),transparent);
+  opacity:0;transition:opacity .4s var(--ease);
+}
+.stat:hover::after{opacity:1}
+.stat-value{font-size:32px;letter-spacing:-.045em;font-weight:800}
+.stat-ico{
+  background:linear-gradient(150deg,var(--pale),color-mix(in srgb,var(--pale) 55%,var(--surface)));
+  color:var(--brand);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 16%,transparent);
+}
+
+/* ---------- 5. Buttons ----------------------------------------------- */
+.btn{
+  border-radius:var(--r-sm);
+  border:1px solid var(--edge);
+  background:var(--surface);
+  color:var(--ink-2);
+  font-weight:600;
+  letter-spacing:-.005em;
+  transition:transform .16s var(--ease),box-shadow .22s var(--ease),
+             border-color .22s var(--ease),background .22s var(--ease),color .22s var(--ease);
+  position:relative;
+  overflow:hidden;
+  will-change:transform;
+}
+.btn:hover{border-color:color-mix(in srgb,var(--brand) 30%,var(--edge));background:var(--surface-2);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn:focus-visible{outline:none;box-shadow:var(--ring)}
+
+.btn.primary{
+  background:linear-gradient(180deg,var(--brand-3),var(--brand));
+  border-color:transparent;
+  color:#fff;
+  box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 6px 16px -8px var(--brand-glow);
+}
+[data-theme="dark"] .btn.primary{color:#04120c}
+.btn.primary:hover{
+  background:linear-gradient(180deg,var(--brand-3),var(--brand-3));
+  box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 10px 26px -10px var(--brand-glow);
+}
+/* a light sweep across the primary button on hover — small, cheap, reads as
+   polish rather than gimmick */
+.btn.primary::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.28) 48%,transparent 62%);
+  transform:translateX(-120%);
+  transition:transform .7s var(--ease);
+}
+.btn.primary:hover::after{transform:translateX(120%)}
+
+.btn.ghost{color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);background:var(--surface-3)}
+.btn.light{background:var(--pale);border-color:transparent;color:var(--brand)}
+.btn.light:hover{background:color-mix(in srgb,var(--pale) 70%,var(--brand) 8%)}
+.btn.danger{color:var(--red)}
+
+/* ---------- 6. Inputs ------------------------------------------------ */
+.input,input[type=text],input[type=email],input[type=password],input[type=number],
+input[type=tel],input[type=date],input[type=time],select,textarea{
+  border-radius:var(--r-sm);
+  border:1px solid var(--edge);
+  background:var(--surface);
+  color:var(--ink);
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease),background .3s var(--ease);
+}
+.input:hover,input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--brand) 22%,var(--edge))}
+.input:focus,input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--brand);
+  box-shadow:var(--ring);
+}
+::placeholder{color:var(--faint)}
+::selection{background:var(--brand-glow);color:var(--ink)}
+
+/* status pills */
+.status,.pill,.badge{
+  border-radius:999px;
+  font-weight:700;
+  letter-spacing:.01em;
+}
+.demo-chip{
+  background:var(--pale);
+  border:1px solid color-mix(in srgb,var(--brand) 20%,transparent);
+  color:var(--brand);
+  border-radius:999px;
+  font-weight:700;
+}
+.live-dot{
+  background:var(--brand);
+  box-shadow:0 0 0 0 var(--brand-glow);
+  animation:pulse 2.6s var(--ease-io) infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 var(--brand-glow)}
+  70%{box-shadow:0 0 0 7px rgba(61,219,160,0)}
+  100%{box-shadow:0 0 0 0 rgba(61,219,160,0)}
+}
+
+/* progress bars get a moving sheen */
+.progress-track{background:var(--surface-3);border-radius:999px;overflow:hidden}
+.progress-fill{
+  background:linear-gradient(90deg,var(--brand-2),var(--brand-3));
+  border-radius:999px;
+  box-shadow:0 0 12px -2px var(--brand-glow);
+  position:relative;
+}
+
+/* ---------- 7. Theme switch ------------------------------------------ */
+.ff-theme{
+  width:38px;height:38px;border-radius:10px;
+  border:1px solid var(--edge);
+  background:var(--surface);
+  color:var(--muted);
+  display:inline-grid;place-items:center;
+  cursor:pointer;flex:none;
+  transition:transform .3s var(--ease),color .25s var(--ease),box-shadow .25s var(--ease),background .3s var(--ease);
+}
+.ff-theme:hover{color:var(--brand);transform:rotate(-18deg) scale(1.06);box-shadow:var(--sh-2)}
+.ff-theme:focus-visible{outline:none;box-shadow:var(--ring)}
+.ff-theme .sun{display:none}
+[data-theme="dark"] .ff-theme .sun{display:block}
+[data-theme="dark"] .ff-theme .moon{display:none}
+
+/* ---------- 8. Transition layers ------------------------------------- */
+/* Two fixed sheets that cover the viewport during a route change. The tunnel
+   is a set of rings that scale outward, the brush is a swept gradient edge. */
+#ff-tunnel{
+  position:fixed;inset:0;z-index:9000;pointer-events:none;
+  opacity:0;
+}
+#ff-tunnel{display:grid;place-items:center;overflow:hidden}
+#ff-tunnel .ring{
+  position:absolute;border-radius:50%;
+  border:1.5px solid var(--brand);
+  opacity:0;
+  will-change:transform,opacity;
+}
+#ff-tunnel .core{
+  width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,var(--brand-3),transparent 72%);
+  filter:blur(18px);opacity:0;
+}
+/* The brushstroke layer is intentionally absent: two transitions ran at once
+   and read as noise. Only the tunnel appears on a route change. */
+
+/* content entrance */
+@keyframes ff-rise{
+  from{opacity:0;transform:translateY(14px) scale(.995)}
+  to{opacity:1;transform:none}
+}
+@keyframes ff-fade{from{opacity:0}to{opacity:1}}
+.ff-enter{animation:ff-rise .55s var(--ease) both}
+.ff-enter-2{animation:ff-rise .55s .07s var(--ease) both}
+.ff-enter-3{animation:ff-rise .55s .14s var(--ease) both}
+
+/* staggered children: cards arrive in sequence, not all at once */
+.ff-stagger>*{animation:ff-rise .6s var(--ease) both}
+.ff-stagger>*:nth-child(1){animation-delay:.02s}
+.ff-stagger>*:nth-child(2){animation-delay:.07s}
+.ff-stagger>*:nth-child(3){animation-delay:.12s}
+.ff-stagger>*:nth-child(4){animation-delay:.17s}
+.ff-stagger>*:nth-child(5){animation-delay:.22s}
+.ff-stagger>*:nth-child(6){animation-delay:.27s}
+.ff-stagger>*:nth-child(n+7){animation-delay:.32s}
+
+/* ---------- 9. Landing & auth polish --------------------------------- */
+.land-hero h1,.auth-title{letter-spacing:-.04em;line-height:1.03}
+.land-hero{
+  position:relative;
+}
+/* a slow conic glow behind the hero, masked so it never washes out the text */
+.land-hero::before{
+  content:'';position:absolute;inset:-30% -10% auto -10%;height:70%;
+  background:conic-gradient(from 140deg at 50% 50%,transparent,rgba(18,128,95,.10),transparent 55%);
+  filter:blur(40px);pointer-events:none;
+  animation:drift 18s linear infinite;
+}
+@keyframes drift{to{transform:rotate(360deg)}}
+.auth-side{
+  background:
+    radial-gradient(620px 420px at 18% 8%,rgba(45,190,140,.18),transparent 62%),
+    linear-gradient(165deg,#0f2a22,#081611);
+  position:relative;overflow:hidden;
+}
+/* a fine grid, masked to the centre, so the panel has texture and depth */
+.auth-side .ff-grid{
+  position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(125,240,196,.07) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(125,240,196,.07) 1px,transparent 1px);
+  background-size:38px 38px;
+  -webkit-mask-image:radial-gradient(circle at 30% 30%,#000,transparent 72%);
+  mask-image:radial-gradient(circle at 30% 30%,#000,transparent 72%);
+}
+.auth-side::after{
+  content:'';position:absolute;width:520px;height:520px;border:1px solid rgba(125,240,196,.13);
+  border-radius:50%;right:-190px;bottom:-190px;
+  animation:breathe 9s var(--ease-io) infinite;
+}
+.auth-side::before{
+  content:'';position:absolute;width:340px;height:340px;border:1px solid rgba(125,240,196,.10);
+  border-radius:50%;right:-70px;bottom:-90px;
+  animation:breathe 9s .8s var(--ease-io) infinite;
+}
+@keyframes breathe{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.06);opacity:.6}
+}
+.auth-side>*{position:relative;z-index:1}
+/* the wordmark and the title get a little more presence */
+.auth-side h2{letter-spacing:-.04em;font-weight:800}
+.auth-side p{color:rgba(213,236,224,.78)}
+.auth-point{transition:transform .3s var(--ease),color .3s var(--ease)}
+.auth-point:hover{transform:translateX(3px);color:#fff}
+.auth-side::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(500px 300px at 80% 10%,rgba(61,219,160,.16),transparent 65%);
+}
+.mock{
+  box-shadow:var(--sh-3);
+  border:1px solid var(--edge);
+  transition:transform .6s var(--ease);
+}
+
+/* ---------- 10. Toasts ----------------------------------------------- */
+/* app.js paints toasts itself; this only improves them if present */
+.ff-toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+  background:var(--surface);border:1px solid var(--edge);
+  box-shadow:var(--sh-3);border-radius:var(--r-md);
+  padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink);
+  z-index:9500;opacity:0;transition:.4s var(--ease);
+  display:flex;align-items:center;gap:10px;
+}
+.ff-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 11. Scrollbar -------------------------------------------- */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 30%,transparent) transparent}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{
+  background:color-mix(in srgb,var(--muted) 26%,transparent);
+  border-radius:999px;border:3px solid transparent;background-clip:content-box;
+}
+*::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--muted) 48%,transparent);background-clip:content-box}
+
+/* ---------- 12. Reduced motion --------------------------------------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001s !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001s !important;
+  }
+  #ff-tunnel{display:none !important}
+}
+
+/* ==========================================================================
+   13. Dark-mode completion
+   --------------------------------------------------------------------------
+   The base sheet predates theming and hard-codes pastel panels. Rather than
+   rewriting 60 rules, the light surfaces are re-pointed at the same tokens so
+   one attribute flip covers everything.
+   ======================================================================== */
+[data-theme="dark"] .hero{
+  background:linear-gradient(150deg,#132b23,#101d18);
+  border-color:var(--edge);
+}
+[data-theme="dark"] .hero::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px 220px at 92% 0%,rgba(61,219,160,.12),transparent 62%);
+}
+[data-theme="dark"] .btn:hover,
+[data-theme="dark"] .gbtn:hover{background:var(--surface-3);border-color:var(--edge)}
+[data-theme="dark"] .btn.light{background:var(--pale);color:var(--brand)}
+[data-theme="dark"] .btn.ghost:hover{background:var(--surface-3)}
+[data-theme="dark"] .demo-chip{background:var(--pale);color:var(--brand);border-color:rgba(61,219,160,.24)}
+[data-theme="dark"] .stat-ico,
+[data-theme="dark"] .step-num,
+[data-theme="dark"] .activity-icon,
+[data-theme="dark"] .feature .ico,
+[data-theme="dark"] .field-editor .fnum,
+[data-theme="dark"] .empty-state .big,
+[data-theme="dark"] .event-card .when,
+[data-theme="dark"] .event-thumb,
+[data-theme="dark"] .mock-av,
+[data-theme="dark"] .person-avatar{background:var(--pale);color:var(--brand)}
+[data-theme="dark"] .step-num.future,
+[data-theme="dark"] .chip.draft,
+[data-theme="dark"] .status.cancelled{background:var(--surface-3);color:var(--faint)}
+[data-theme="dark"] .progress-track{background:var(--surface-3)}
+[data-theme="dark"] .tip,
+[data-theme="dark"] .inline-note,
+[data-theme="dark"] .scan-result,
+[data-theme="dark"] .auth-note,
+[data-theme="dark"] .bulk-bar{
+  background:var(--pale);border-color:rgba(61,219,160,.22);color:var(--ink-2);
+}
+[data-theme="dark"] .inline-note.warn,
+[data-theme="dark"] .status.waitlisted,
+[data-theme="dark"] .status.queued,
+[data-theme="dark"] .clash-card .ev{background:var(--gold-bg);border-color:#3b3222;color:var(--gold)}
+[data-theme="dark"] .inline-note.bad,
+[data-theme="dark"] .scan-result.bad,
+[data-theme="dark"] .status.bad,
+[data-theme="dark"] .chip.closed{background:var(--red-bg);border-color:#3d2422;color:var(--red)}
+[data-theme="dark"] .search,
+[data-theme="dark"] .field-editor select,
+[data-theme="dark"] .editable-sheet .cell-input,
+[data-theme="dark"] .er-mobile .input,
+[data-theme="dark"] .er-back,
+[data-theme="dark"] .gbtn,
+[data-theme="dark"] .sheet-wrap{background:var(--surface);border-color:var(--edge);color:var(--ink)}
+[data-theme="dark"] .filter:hover{background:var(--surface-3)}
+[data-theme="dark"] .filter.active{background:var(--pale);color:var(--brand);border-color:rgba(61,219,160,.26)}
+[data-theme="dark"] th,
+[data-theme="dark"] .sheet th,
+[data-theme="dark"] .sheet .rownum{background:var(--surface-2);color:var(--muted)}
+[data-theme="dark"] .sheet tr:hover td,
+[data-theme="dark"] .editable-sheet td.editable:hover,
+[data-theme="dark"] .editable-sheet tr.sel td{background:var(--surface-3)}
+[data-theme="dark"] .editable-sheet th[data-sort]:hover{background:var(--surface-2)}
+[data-theme="dark"] .status,
+[data-theme="dark"] .status.issued,
+[data-theme="dark"] .chip{background:var(--pale);color:var(--brand)}
+[data-theme="dark"] .cert-preview,
+[data-theme="dark"] .share-box{background:var(--surface-2);border-color:var(--edge)}
+[data-theme="dark"] .public-shell{background:var(--ground)}
+[data-theme="dark"] .public-top{background:var(--surface);border-color:var(--edge)}
+[data-theme="dark"] .land-foot{background:var(--surface-2);border-color:var(--edge)}
+[data-theme="dark"] .feature,
+[data-theme="dark"] .event-card,
+[data-theme="dark"] .clash-card,
+[data-theme="dark"] .mock,
+[data-theme="dark"] .auth-main{background:var(--surface);border-color:var(--edge)}
+[data-theme="dark"] .field-editor{background:var(--surface-2);border-color:var(--edge)}
+[data-theme="dark"] .er-mobile{background:var(--surface-2);border-color:var(--edge);box-shadow:0 4px 18px rgba(0,0,0,.5)}
+[data-theme="dark"] a.ev:hover,
+[data-theme="dark"] a.ev:focus-visible{background:#3a3020}
+[data-theme="dark"] .chip-btn:hover{background:#3a3020}
+[data-theme="dark"] .er-badge{background:rgba(255,255,255,.08);color:var(--ink-2)}
+[data-theme="dark"] .event-rail{background:var(--surface-2);border-color:var(--edge)}
+[data-theme="dark"] .er-link.active{background:var(--surface);color:var(--brand)}
+[data-theme="dark"] .er-link:hover{background:var(--surface-3)}
+/* inputs and tables inherit the ground, not the old white */
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea{background:var(--surface);color:var(--ink);border-color:var(--edge)}
+[data-theme="dark"] .btn{background:var(--surface);border-color:var(--edge);color:var(--ink-2)}
+[data-theme="dark"] .btn.primary{
+  background:linear-gradient(180deg,var(--brand-3),var(--brand));
+  color:#06231a;border-color:transparent;
+}
+[data-theme="dark"] .card,
+[data-theme="dark"] .stat,
+[data-theme="dark"] .table-card{background:var(--surface);border-color:var(--edge)}
+[data-theme="dark"] body{background:var(--ground)}
+[data-theme="dark"] .main{background:transparent}
+
+/* tone-aware stat + clash panel (classes used by app.js, never inline hex) */
+.stat-warn{
+  border-color:color-mix(in srgb,var(--gold) 34%,var(--edge));
+  background:linear-gradient(170deg,var(--gold-bg),color-mix(in srgb,var(--gold-bg) 60%,var(--surface)));
+}
+.stat-warn .stat-value{color:var(--gold)}
+.stat-warn::after{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 40%,transparent),transparent)}
+.clash-panel{
+  border-color:color-mix(in srgb,var(--gold) 30%,var(--edge));
+  background:linear-gradient(172deg,var(--gold-bg),color-mix(in srgb,var(--gold-bg) 55%,var(--surface)));
+}
+.clash-panel .card-title{color:var(--gold)}
+.clash-line{
+  font-size:11.5px;color:color-mix(in srgb,var(--gold) 72%,var(--ink));
+  display:flex;gap:7px;align-items:center;flex-wrap:wrap;
+}
+
+/* the event header band */
+.event-header-card{
+  background:var(--surface);
+  border:1px solid var(--edge);
+  border-radius:var(--r-lg);
+  padding:20px;
+  margin-bottom:18px;
+  box-shadow:var(--sh-2);
+  transition:background .5s var(--ease),border-color .5s var(--ease);
+}
+/* anything still asking for a hard white or a pastel panel in dark mode */
+[data-theme="dark"] [style*="background:#fff"],
+[data-theme="dark"] [style*="background: #fff"]{
+  background:var(--surface) !important;
+  color:var(--ink);
+  border-color:var(--edge) !important;
+}
+
+/* ---------- 14. Sign-in / sign-up panel -------------------------------- */
+.auth-main{
+  background:
+    radial-gradient(700px 460px at 100% 0%,color-mix(in srgb,var(--brand) 6%,transparent),transparent 62%),
+    var(--surface);
+  position:relative;
+}
+.auth-title{font-size:clamp(30px,3vw,40px);font-weight:800;letter-spacing:-.045em}
+.auth-main .btn.primary{min-height:46px;font-size:13.5px;letter-spacing:-.01em}
+.auth-main .input,input.input{height:46px}
+/* the email/password blocks breathe a little more */
+.auth-main form{gap:16px}
+/* floating toggle backplate: readable over both themes */
+.ff-theme-float{
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  background:color-mix(in srgb,var(--surface) 82%,transparent);
+}
+
+/* ---------- 15. Command palette ---------------------------------------- */
+#ff-cmd{
+  position:fixed;inset:0;z-index:9600;display:grid;place-items:start center;
+  padding-top:14vh;
+  background:color-mix(in srgb,#0a1410 46%,transparent);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:opacity .26s var(--ease);
+}
+#ff-cmd.on{opacity:1;pointer-events:auto}
+.ff-cmd-panel{
+  width:min(620px,92vw);
+  background:var(--surface);
+  border:1px solid var(--edge);
+  border-radius:var(--r-xl);
+  box-shadow:0 30px 90px -24px rgba(10,20,16,.55),0 2px 6px rgba(10,20,16,.2);
+  overflow:hidden;
+  transform:translateY(-10px) scale(.985);
+  transition:transform .34s var(--ease);
+}
+#ff-cmd.on .ff-cmd-panel{transform:none}
+.ff-cmd-top{
+  display:flex;align-items:center;gap:11px;
+  padding:16px 18px;border-bottom:1px solid var(--edge);color:var(--muted);
+}
+.ff-cmd-input{
+  flex:1;border:0 !important;background:transparent;font-size:15.5px;color:var(--ink);
+  outline:none !important;box-shadow:none !important;padding:0;height:auto;font-weight:500;
+}
+.ff-cmd-input::placeholder{color:var(--faint)}
+kbd{
+  font-family:inherit;font-size:10.5px;font-weight:700;color:var(--faint);
+  border:1px solid var(--edge);border-bottom-width:2px;border-radius:5px;
+  padding:2px 5px;background:var(--surface-2);line-height:1;
+}
+.ff-cmd-list{max-height:52vh;overflow-y:auto;padding:7px}
+.ff-cmd-item{
+  width:100%;display:flex;align-items:center;gap:11px;
+  padding:11px 12px;border-radius:var(--r-sm);border:0;background:transparent;
+  color:var(--ink-2);font-size:13.5px;font-weight:600;text-align:left;cursor:pointer;
+  transition:background .12s linear;
+}
+.ff-cmd-item.on{background:var(--pale);color:var(--brand)}
+.ff-cmd-kind{
+  font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--faint);border:1px solid var(--edge);border-radius:999px;padding:2px 7px;flex:none;
+}
+.ff-cmd-item.on .ff-cmd-kind{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 32%,transparent)}
+.ff-cmd-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ff-cmd-go{opacity:0;font-size:11px;transition:opacity .15s}
+.ff-cmd-item.on .ff-cmd-go{opacity:.7}
+.ff-cmd-empty{padding:26px 14px;text-align:center;color:var(--muted);font-size:13px}
+.ff-cmd-foot{
+  display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--edge);
+  background:var(--surface-2);color:var(--faint);font-size:10.5px;font-weight:600;
+}
+.ff-cmd-foot span{display:flex;align-items:center;gap:5px}
+/* the hint chip in the topbar */
+.ff-kbd-hint{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--edge);border-radius:8px;background:var(--surface);
+  color:var(--muted);font-size:11px;font-weight:700;padding:5px 9px;cursor:pointer;
+  transition:border-color .2s var(--ease),color .2s var(--ease),transform .2s var(--ease);
+}
+.ff-kbd-hint:hover{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 30%,var(--edge));transform:translateY(-1px)}
+@media(max-width:820px){.ff-kbd-hint{display:none}}
+
+/* ---------- 16. Participant form in dark mode -------------------------- */
+[data-theme="dark"] .choice-row{
+  background:var(--surface);border-color:var(--edge);color:var(--ink-2);
+}
+[data-theme="dark"] .choice-row:hover{background:var(--surface-3);border-color:color-mix(in srgb,var(--brand) 30%,var(--edge))}
+[data-theme="dark"] .choice-row:has(input:checked){
+  background:var(--pale);border-color:var(--brand);
+}
+[data-theme="dark"] .scale-dot span{
+  background:var(--surface);border-color:var(--edge);color:var(--ink-2);
+}
+[data-theme="dark"] .scale-dot:hover span{background:var(--surface-3)}
+[data-theme="dark"] .scale-dot input:checked + span{background:var(--brand);border-color:var(--brand);color:#06231a}
+[data-theme="dark"] .scale-ends{color:var(--muted)}
+[data-theme="dark"] .public-shell{background:var(--ground)}
+[data-theme="dark"] .public-card,
+[data-theme="dark"] .ticket,
+[data-theme="dark"] .hero{background:var(--surface);border-color:var(--edge)}
+[data-theme="dark"] .ticket .status{background:var(--pale);color:var(--brand)}
+/* the form's own white pills and panels */
+[data-theme="dark"] [style*="background:#fff"]{background:var(--surface) !important;border-color:var(--edge) !important}
+
+/* the participant header is three items on a narrow bar: let the middle one
+   truncate rather than collide with the theme switch */
+.public-top{gap:12px}
+.public-top>.top-link,.public-top .club-name{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.public-top>.ff-theme{flex:none}
+/* participant header: keep the club name from colliding with the switch */
+.top{gap:12px}
+.top .club{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top>.ff-theme{flex:none;width:32px;height:32px;border-radius:9px}
+/* the dashed "create an event" card is a surface, not a white hole */
+#newEventCard{
+  background:var(--surface-2) !important;
+  color:var(--muted) !important;
+  border-color:color-mix(in srgb,var(--brand) 22%,var(--edge)) !important;
+}
+#newEventCard:hover{background:var(--surface-3) !important;color:var(--brand) !important}
+/* destructive action: red that works on both grounds */
+.danger-solid{
+  background:var(--red-bg) !important;color:var(--red) !important;
+  border-color:color-mix(in srgb,var(--red) 30%,transparent) !important;
+}
+.danger-solid:hover{background:color-mix(in srgb,var(--red) 16%,var(--red-bg)) !important}
+
+/* ==========================================================================
+   17. Event workspace — modelled on the Tallie reference
+   --------------------------------------------------------------------------
+   The reference that actually matches this product: a grouped left rail, a
+   compact title/meta strip with live state and actions, a metric row with
+   icon-badged cards, then a filterable table. What we had was the same
+   information printed three times and four bare selects.
+   ======================================================================== */
+
+/* --- the context strip ------------------------------------------------ */
+.event-hero{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:20px;flex-wrap:wrap;
+  background:var(--surface);
+  border:1px solid var(--edge);
+  border-radius:var(--r-lg);
+  padding:16px 18px;
+  margin-bottom:14px;
+  box-shadow:var(--sh-1);
+  position:relative;
+  overflow:hidden;
+}
+/* a whisper of brand along the left edge marks this as the event's own panel */
+.event-hero::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--brand),color-mix(in srgb,var(--brand) 25%,transparent));
+}
+.eh-main{min-width:0;flex:1 1 340px}
+.eh-badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.eh-state{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:700;letter-spacing:.01em;
+  border-radius:999px;padding:4px 10px 4px 8px;
+  background:var(--pale);color:var(--brand);
+  border:1px solid color-mix(in srgb,var(--brand) 22%,transparent);
+}
+.eh-state i{
+  width:6px;height:6px;border-radius:50%;background:var(--brand);
+  box-shadow:0 0 0 0 var(--brand-glow);animation:pulse 2.6s var(--ease-io) infinite;
+}
+.eh-state.paused{background:var(--surface-3);color:var(--muted);border-color:var(--edge)}
+.eh-state.paused i{background:var(--faint);animation:none}
+.eh-when{font-size:11.5px;font-weight:600;color:var(--muted)}
+.eh-dash{opacity:.5;margin:0 2px}
+.eh-clash{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:700;border-radius:999px;padding:4px 9px;
+  background:var(--gold-bg);color:var(--gold);
+  border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);
+  cursor:pointer;transition:transform .2s var(--ease);
+}
+.eh-clash:hover{transform:translateY(-1px)}
+.eh-meta{
+  display:flex;gap:16px;flex-wrap:wrap;margin-top:9px;
+  font-size:12px;color:var(--ink-2);font-weight:500;
+}
+.eh-meta>span{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.eh-meta svg{color:var(--faint);flex:none}
+.eh-bar{
+  height:5px;border-radius:999px;background:var(--surface-3);
+  margin-top:11px;max-width:340px;overflow:hidden;
+}
+.eh-bar-fill{
+  height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--brand-2),var(--brand-3));
+  transition:width .8s var(--ease);
+}
+.eh-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* --- metric row ------------------------------------------------------- */
+.metric-row{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;margin-bottom:20px;
+}
+.metric{
+  background:var(--surface);
+  border:1px solid var(--edge);
+  border-radius:var(--r-md);
+  padding:14px 15px;
+  display:flex;gap:12px;align-items:flex-start;
+  box-shadow:var(--sh-1);
+  transition:transform .28s var(--ease),box-shadow .28s var(--ease),border-color .28s var(--ease);
+}
+.metric:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--sh-2);
+  border-color:color-mix(in srgb,var(--brand) 22%,var(--edge));
+}
+.metric-ico{
+  width:34px;height:34px;border-radius:9px;flex:none;
+  display:grid;place-items:center;
+  color:var(--tint,#2f7d5b);
+  background:color-mix(in srgb,var(--tint,#2f7d5b) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--tint,#2f7d5b) 20%,transparent);
+}
+.metric-body{min-width:0}
+.metric-label{
+  font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);
+}
+.metric-value{
+  font-family:'Sora',sans-serif;font-size:25px;font-weight:800;
+  letter-spacing:-.045em;line-height:1.1;margin:3px 0 2px;
+  font-variant-numeric:tabular-nums;
+}
+.metric-note{font-size:10.5px;color:var(--faint);font-weight:600;line-height:1.35}
+
+/* --- table toolbar ---------------------------------------------------- */
+.tt-left,.tt-right{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.tt-right{flex:none}
+.table-tools .search kbd{margin-left:2px;flex:none}
+.table-tools .search input{min-width:0}
+
+/* segmented status filter: counts stay visible instead of hiding in a select */
+.seg{
+  display:inline-flex;padding:3px;gap:2px;
+  background:var(--surface-3);border:1px solid var(--edge);border-radius:9px;
+}
+.seg-btn{
+  border:0;background:transparent;cursor:pointer;
+  font-size:11.5px;font-weight:700;color:var(--muted);
+  padding:5px 10px;border-radius:7px;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:background .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease);
+}
+.seg-btn span{
+  font-size:10px;font-weight:800;
+  background:color-mix(in srgb,var(--muted) 16%,transparent);
+  color:inherit;border-radius:5px;padding:1px 5px;line-height:1.5;
+}
+.seg-btn:hover{color:var(--ink-2);background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.seg-btn.on{
+  background:var(--surface);color:var(--brand);
+  box-shadow:var(--sh-1);
+}
+.seg-btn.on span{background:var(--pale);color:var(--brand)}
+
+/* --- selection bar ---------------------------------------------------- */
+/* It floats: a selection is a temporary mode, and pinning it over the table
+   keeps the actions reachable without pushing the rows down the page. */
+.bulk-bar{
+  position:sticky;top:12px;z-index:12;
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  background:color-mix(in srgb,var(--ink) 94%,var(--brand));
+  color:#eaf3ee;
+  border:1px solid color-mix(in srgb,var(--brand) 40%,transparent) !important;
+  border-radius:var(--r-md);
+  padding:9px 11px;
+  margin:0 0 12px;
+  box-shadow:0 14px 34px -14px rgba(10,20,16,.55);
+  animation:ff-rise .32s var(--ease) both;
+}
+[data-theme="dark"] .bulk-bar{background:var(--surface-3);color:var(--ink)}
+.bulk-count{font-size:12px;font-weight:600;opacity:.85;padding-right:2px}
+.bulk-count b{font-weight:800;color:#fff;font-size:13px}
+[data-theme="dark"] .bulk-count b{color:var(--brand)}
+.bulk-sep{width:1px;height:18px;background:rgba(255,255,255,.16);margin:0 3px}
+.bulk-bar .btn{
+  background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#eaf3ee;
+}
+.bulk-bar .btn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.26);color:#fff}
+.bulk-bar .btn.danger{color:#ffb4ae;border-color:rgba(255,120,110,.28)}
+.bulk-bar .btn.danger:hover{background:rgba(200,70,60,.22)}
+.bulk-bar .btn.ghost{color:rgba(255,255,255,.7)}
+[data-theme="dark"] .bulk-bar .btn{background:var(--surface);border-color:var(--edge);color:var(--ink-2)}
+[data-theme="dark"] .bulk-bar .btn.danger{color:var(--red)}
+
+/* --- the sheet itself ------------------------------------------------- */
+.sheet thead th{
+  font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);padding-top:11px;padding-bottom:11px;
+  border-bottom:1px solid var(--edge);
+}
+.sheet thead th .t{
+  display:block;font-size:9px;font-weight:600;letter-spacing:.04em;
+  text-transform:none;color:var(--faint);opacity:.85;margin-top:1px;
+}
+.sheet tbody td{
+  font-size:12.5px;border-bottom:1px solid var(--edge-soft);
+  transition:background .16s var(--ease);
+}
+.sheet tbody tr:hover td{background:var(--surface-2)}
+/* a left accent on the hovered row makes scanning a long sheet much easier */
+.sheet tbody tr:hover td.rownum{color:var(--brand);font-weight:800}
+.sheet .rownum{color:var(--faint);font-size:11px;font-variant-numeric:tabular-nums}
+.sheet td b{font-weight:650}
+.table-foot{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 16px;font-size:11px;color:var(--muted);
+  border-top:1px solid var(--edge);background:var(--surface-2);
+}
+
+/* --- section heading -------------------------------------------------- */
+.section-head{
+  display:flex;align-items:baseline;gap:10px;
+  border-bottom:1px solid var(--edge);
+  padding-bottom:9px;margin:4px 0 14px;
+}
+.section-title{font-size:15px;font-weight:700;letter-spacing:-.02em;margin:0}
+.section-sub{font-size:11.5px;color:var(--muted);font-weight:500}
+
+/* responsive: two columns of metrics, then one */
+@media(max-width:1100px){
+  .metric-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  /* 2x2 on a phone: four stacked cards pushed the sheet a full screen down */
+  .metric-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .metric{padding:11px 12px;gap:9px}
+  .metric-ico{width:28px;height:28px;border-radius:8px}
+  .metric-value{font-size:19px;margin:1px 0 1px}
+  .metric-label{font-size:9px;letter-spacing:.08em}
+  .metric-note{font-size:9.5px}
+  .event-hero{padding:14px}
+  .eh-meta{gap:10px;font-size:11.5px}
+  .eh-actions{width:100%}
+  .seg{width:100%;overflow-x:auto}
+  .tt-left,.tt-right{width:100%}
+  .table-tools .search{width:100%}
+}
+
+/* --- check-in resting state ------------------------------------------ */
+.ci-idle{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;text-align:center;padding:38px 18px;
+  border:1px dashed var(--edge);border-radius:var(--r-md);
+  background:var(--surface-2);margin-top:14px;
+}
+.ci-idle-ico{
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:var(--pale);color:var(--brand);margin-bottom:4px;
+}
+.ci-idle b{font-size:13.5px;color:var(--ink)}
+.ci-idle span{font-size:11.5px;color:var(--muted);max-width:34ch;line-height:1.5}
+
+.ci-upnext{margin-top:14px}
+.ci-upnext-head{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:9px;
+}
+.ci-upnext-head span{display:inline-flex;align-items:center;gap:6px}
+.ci-upnext-head b{
+  background:var(--surface-3);color:var(--ink-2);border-radius:999px;
+  padding:1px 8px;font-size:10.5px;
+}
+.ci-chips{display:flex;flex-wrap:wrap;gap:7px}
+.ci-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid var(--edge);background:var(--surface);
+  border-radius:999px;padding:5px 11px 5px 5px;
+  font-size:12px;font-weight:600;color:var(--ink-2);cursor:pointer;
+  transition:transform .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease);
+  max-width:100%;
+}
+.ci-chip .person-avatar{width:22px;height:22px;font-size:9px;flex:none}
+.ci-chip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:15ch}
+.ci-chip svg{opacity:0;color:var(--brand);transition:opacity .18s var(--ease);flex:none}
+.ci-chip:hover{
+  transform:translateY(-1px);border-color:color-mix(in srgb,var(--brand) 34%,var(--edge));
+  box-shadow:var(--sh-1);
+}
+.ci-chip:hover svg{opacity:1}
+.ci-more{font-size:11px;color:var(--faint);align-self:center;font-weight:600}
+
+/* Two-column panels size to their content. Stretching a short card to match a
+   tall neighbour is what produced the big empty blocks under check-in. */
+.two-col{align-items:start}
+.dashboard-grid{align-items:start}
+
+/* the breadcrumb must not slide under the theme switch on a phone */
+.topbar{gap:12px}
+.topbar .crumb{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.top-actions{flex:none}
+@media(max-width:700px){
+  .topbar .demo-chip{display:none}
+  .topbar{padding:0 14px}
+  .top-actions{gap:8px}
+}
+
+@media(max-width:700px){
+  /* the workspace name is already the last breadcrumb segment; showing it
+     again on the right made the bar read "… / GEC Coding Club   GEC Coding Club" */
+  .topbar .top-link{display:none}
+  /* wrapping beats a horizontally clipped segmented control on a phone */
+  .seg{flex-wrap:wrap;overflow:visible}
+  .seg-btn{flex:1 1 auto;justify-content:center;padding:6px 8px}
+  .seg-btn span{display:none}
+  .seg-btn.on span{display:inline}
+}
+
+/* the two export buttons read as one control group */
+.export-group{display:inline-flex;gap:0;border-radius:var(--r-sm);overflow:hidden}
+.export-group .btn{border-radius:0}
+.export-group .btn:first-child{border-radius:var(--r-sm) 0 0 var(--r-sm)}
+.export-group .btn:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0;border-left:0}
+.export-group .btn:hover{position:relative;z-index:1}
