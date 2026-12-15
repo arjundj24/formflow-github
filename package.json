@@ -8,7 +8,11 @@
     "start": "node server.js",
     "dev": "node server.js",
     "seed": "node seed-demo.js",
-    "test": "node api-tests.js && node v3-tests.js && node v3-api-tests.js && node form-types-tests.js && node embed-tests.js && node import-tests.js && node offsite-tests.js && node offsite-webhook-tests.js"
+    "test": "node api-tests.js && node v3-tests.js && node v3-api-tests.js && node form-types-tests.js && node embed-tests.js && node import-tests.js && node offsite-tests.js && node offsite-webhook-tests.js",
+    "test:storage-safety": "node storage-safety-tests.js",
+    "test:postgres-transaction": "node postgres-transaction-tests.js",
+    "test:registration-concurrency": "node registration-concurrency-tests.js",
+    "test:postgres-registration-draft": "node postgres-registration-draft-tests.js"
   },
   "engines": {
     "node": ">=18"

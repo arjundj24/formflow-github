@@ -1703,28 +1703,31 @@ function mount(ctx) {
        Form, this is our page, so we should. One live registration per person
        per event, matched on email or phone, and the participant gets a clear
        answer instead of a second empty seat. */
-    const existing = regsOfEvent(ev.id).filter(r => r.status !== 'cancelled');
     const teamEmails = team ? team.members.map(m => m.email).filter(Boolean) : [];
-    const clashReg = existing.find(r => {
-      if ((contact.email && r.email && r.email === contact.email) ||
-          (contact.phone && r.phone && r.phone === contact.phone)) return true;
-      /* Someone already on a team cannot be on a second team in the same event. */
-      if (!teamEmails.length) return false;
-      const theirs = FEAT.teamContactEmails(r);
-      return theirs.some(e => teamEmails.includes(e));
+
+    // Both duplicate detection and the insert must be inside the same lock.
+    // Checking first and then waiting for the lock lets two concurrent
+    // requests for the same person both pass the check.
+    const result = await ctx.withLock('submit:' + ev.id, async () => {
+      const existing = regsOfEvent(ev.id).filter(r => r.status !== 'cancelled');
+      const clashReg = existing.find(r => {
+        if ((contact.email && r.email && r.email === contact.email) ||
+            (contact.phone && r.phone && r.phone === contact.phone)) return true;
+        if (!teamEmails.length) return false;
+        return FEAT.teamContactEmails(r).some(e => teamEmails.includes(e));
+      });
+      if (clashReg) return { clashReg };
+      return { reg: await ctx.submitToEvent(ev, v.clean, contact, c, team) };
     });
-    if (clashReg) {
+    if (result.clashReg) {
+      const clashReg = result.clashReg;
       return json(res, 409, {
         code: 'already-registered',
         message: 'You are already registered for this event.',
         existing: { regId: clashReg.regId, status: clashReg.status, submittedAt: clashReg.submittedAt, name: clashReg.name }
       });
     }
-
-    /* One lock per event around "count the seats, then insert" — otherwise a
-       burst of students all read the same free-seat count and over-admit.
-       The lock is per event, so two different events never wait on each other. */
-    const reg = await ctx.withLock('submit:' + ev.id, async () => ctx.submitToEvent(ev, v.clean, contact, c, team));
+    const reg = result.reg;
     if (!reg) {
       return json(res, 409, { code: 'full', message: 'The event is full and the waitlist is off.' });
     }

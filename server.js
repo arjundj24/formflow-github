@@ -32,6 +32,13 @@ if (!fs.existsSync(DATA_DIR)) {
   process.exit(1);
 }
 const DATA = path.join(DATA_DIR, 'db.json');
+// Do not silently fall back to ephemeral files when a remote backend is
+// requested. The Supabase adapter is under development, not production-ready.
+const STORAGE_BACKEND = String(process.env.FF_STORAGE_BACKEND || 'local').trim().toLowerCase();
+if (STORAGE_BACKEND !== 'local') {
+  console.error('Storage backend "' + STORAGE_BACKEND + '" is not implemented. Refusing to start rather than using local storage.');
+  process.exit(1);
+}
 const PORT = Number(process.env.PORT || 4173);
 const HOST = '0.0.0.0';
 
@@ -58,9 +65,19 @@ function replaceDb(next) {
 }
 function load() {
   try {
-    if (fs.existsSync(DATA)) replaceDb(JSON.parse(fs.readFileSync(DATA, 'utf8')));
+    if (fs.existsSync(DATA)) {
+      const next = JSON.parse(fs.readFileSync(DATA, 'utf8'));
+      if (!next || typeof next !== 'object' || Array.isArray(next) ||
+          ['users', 'sessions', 'workspaces', 'events', 'regs'].some(k => k in next && !Array.isArray(next[k]))) {
+        throw new Error('invalid database structure');
+      }
+      replaceDb(next);
+    }
   } catch (e) {
-    console.error('db read failed, starting fresh:', e.message);
+    // Starting empty after a corrupt or unreadable database can overwrite the
+    // only good copy and looks like a successful but empty deployment.
+    console.error('Database could not be read. Refusing to start; preserve the data file and restore a verified backup:', e.message);
+    process.exit(1);
   }
 }
 /* Sample data is for a laptop, not for people's registrations.
@@ -305,7 +322,7 @@ function submitToEvent(ev, cleanAnswers, contact, counts, team) {
   if (e.capacity && live.confirmed >= e.capacity) {
     /* Waitlist when the organiser allows it; otherwise the caller must be told
        the room is full, not silently squeezed in. `full` is checked below. */
-    status = e.waitlistEnabled === false ? 'full' : 'waitlisted';
+    status = e.waitlistEnabled === false || (e.waitlistCap && live.waitlisted >= e.waitlistCap) ? 'full' : 'waitlisted';
   }
   const reg = {
     regId: e.id + '-' + FF.randomId(7),
